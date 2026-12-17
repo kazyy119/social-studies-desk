@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>社会科デスク（Social Studies Desk）</title>
+  <style>
+    :root {
+      --navy: #1e3a5f;
+      --navy-light: #2c5282;
+      --navy-dark: #132640;
+      --slate: #334155;
+      --slate-muted: #64748b;
+      --border: #cbd5e1;
+      --amber: #d97706;
+      --amber-hover: #b45309;
+      --amber-soft: #fef3c7;
+      --bg: #f1f5f9;
+      --white: #ffffff;
+      --emerald: #059669;
+      --emerald-soft: #d1fae5;
+      --rose: #e11d48;
+      --rose-soft: #ffe4e6;
+      --sky: #0284c7;
+      --sky-soft: #e0f2fe;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--slate);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    button, input, select, textarea { font-family: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+
+    /* トップヘッダー */
+    .app-header {
+      background: var(--navy);
+      color: var(--white);
+      padding: 12px 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-top {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .app-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .app-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.12);
+      color: #fbbf24;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.1rem;
+    }
+    .app-title { font-size: 1.08rem; font-weight: 800; letter-spacing: 0.02em; }
+    .save-badge {
+      font-size: 0.72rem;
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border: 1px solid rgba(110, 231, 183, 0.4);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .class-select {
+      background: var(--white);
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 2px solid #fbbf24;
+    }
+    .h-btn {
+      background: rgba(255,255,255,0.12);
+      color: var(--white);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 7px;
+      border: 1px solid rgba(255,255,255,0.2);
+      transition: background 0.15s;
+    }
+    .h-btn:hover { background: rgba(255,255,255,0.22); }
+    .h-btn-amber { background: var(--amber); border-color: var(--amber); }
+    .h-btn-amber:hover { background: var(--amber-hover); }
+
+    /* タブナビゲーション */
+    .tab-bar {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+    }
+    .tab-bar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+    }
+    .nav-tab {
+      padding: 13px 18px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--slate-muted);
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .nav-tab:hover { color: var(--navy); }
+    .nav-tab.active {
+      color: var(--navy);
+      border-bottom-color: var(--amber);
+      background: #f8fafc;
+    }
+
+    /* メインコンテナ */
+    .main-wrap {
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px;
+      flex: 1;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* 共通カード・ボタン */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      margin-bottom: 18px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      transition: all 0.15s;
+    }
+    .btn-primary { background: var(--navy); color: var(--white); }
+    .btn-primary:hover { background: var(--navy-light); }
+    .btn-amber { background: var(--amber); color: var(--white); }
+    .btn-amber:hover { background: var(--amber-hover); }
+    .btn-outline { background: var(--white); color: var(--slate); border: 1px solid var(--border); }
+    .btn-outline:hover { background: #f8fafc; border-color: var(--navy); color: var(--navy); }
+    .btn-outline.active-toggle { background: var(--amber-soft); border-color: var(--amber); color: #92400e; }
+    .btn-danger { background: var(--rose-soft); color: var(--rose); border: 1px solid #fecdd3; }
+    .btn-danger:hover { background: #fecdd3; }
+
+    .input-sm, .select-sm {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.84rem;
+      background: var(--white);
+      color: var(--slate);
+    }
+
+    /* 座席表エリア */
+    .podium-box {
+      max-width: 340px;
+      margin: 0 auto 16px;
+      background: #334155;
+      color: var(--white);
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 8px 16px;
+      border-radius: 8px;
+      letter-spacing: 0.12em;
+    }
+    .podium-box.bottom-pos { margin: 18px auto 0; }
+
+    .seat-grid {
+      display: grid;
+      gap: 10px;
+    }
+    .seat-card {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      transition: all 0.15s;
+      position: relative;
+    }
+    .seat-card:hover { border-color: var(--navy); }
+    .seat-card.swap-selected {
+      border: 2.5px solid var(--sky);
+      background: var(--sky-soft);
+    }
+    .seat-card.roulette-hit {
+      border: 2.5px solid var(--amber);
+      background: #fffbeb;
+      box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.25);
+      transform: scale(1.02);
+    }
+    .seat-card.status-absent { background: #fff1f2; border-color: #fda4af; }
+    .seat-card.status-late { background: #fffbeb; border-color: #fcd34d; }
+    .seat-card.status-official { background: #f0f9ff; border-color: #7dd3fc; }
+
+    .seat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      font-size: 0.74rem;
+    }
+    .seat-num { font-weight: 800; color: var(--slate-muted); }
+    .status-pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .st-出席 { background: var(--emerald-soft); color: var(--emerald); }
+    .st-欠席 { background: var(--rose-soft); color: var(--rose); }
+    .st-遅刻 { background: var(--amber-soft); color: #b45309; }
+    .st-公欠 { background: var(--sky-soft); color: var(--sky); }
+
+    .seat-name {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .seat-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid #f1f5f9;
+      padding-top: 6px;
+      gap: 4px;
+    }
+    .pt-badge {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--navy);
+      background: #e2e8f0;
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+    .pt-btns { display: flex; gap: 4px; }
+    .mini-btn {
+      width: 26px;
+      height: 24px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mini-plus { background: var(--navy); color: var(--white); }
+    .mini-plus:hover { background: var(--navy-light); }
+    .mini-minus { background: #e2e8f0; color: var(--slate); }
+    .mini-minus:hover { background: #cbd5e1; }
+
+    .roulette-banner {
+      background: var(--amber-soft);
+      border: 1.5px solid var(--amber);
+      color: #78350f;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-weight: 800;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* 進度サマリーカード */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .summary-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--navy);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .summary-card.current-cls { border-left-color: var(--amber); background: #fffdf7; }
+
+    /* フォームグリッド */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--slate);
+      margin-bottom: 4px;
+    }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.86rem;
+    }
+
+    /* テーブル */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--white);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th {
+      background: #f8fafc;
+      color: var(--navy);
+      font-weight: 800;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 9px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: middle;
+    }
+    tr:hover td { background: #f8fafc; }
+
+    .score-input {
+      width: 76px;
+      padding: 5px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .stat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .stat-pill {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+    }
+    .stat-pill strong { color: var(--navy); font-size: 0.98rem; margin-left: 4px; }
+
+    /* 時間割グリッド */
+    .tt-table th, .tt-table td {
+      border: 1px solid var(--border);
+      text-align: center;
+      min-width: 120px;
+    }
+    .tt-cell {
+      cursor: pointer;
+      padding: 10px 8px;
+      min-height: 64px;
+      transition: background 0.15s;
+    }
+    .tt-cell:hover { background: #eff6ff; }
+    .tt-sub { font-weight: 800; color: var(--navy); font-size: 0.86rem; }
+    .tt-memo { font-size: 0.74rem; color: var(--slate-muted); margin-top: 2px; }
+
+    /* モーダル */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-card {
+      background: var(--white);
+      border-radius: 14px;
+      max-width: 520px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--navy-dark);
+      color: var(--white);
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      z-index: 300;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- アプリヘッダー -->
+  <header class="app-header">
+    <div class="header-top">
+      <div class="app-brand">
+        <div class="app-logo">社</div>
+        <div>
+          <div class="app-title">社会科デスク</div>
+          <span class="save-badge" id="save-status">● ローカル自動保存済</span>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <select id="class-selector" class="class-select" aria-label="クラス切替" onchange="changeClass(this.value)"></select>
+        <button type="button" class="h-btn h-btn-amber" onclick="openAddClassModal()">＋ クラス追加</button>
+        <button type="button" class="h-btn" onclick="deleteCurrentClass()">クラス削除</button>
+        <button type="button" class="h-btn" onclick="exportJSON()">JSON保存</button>
+        <button type="button" class="h-btn" onclick="document.getElementById('json-file-input').click()">JSON読込</button>
+        <input type="file" id="json-file-input" accept=".json" style="display:none" onchange="importJSON(event)">
+        <button type="button" class="h-btn" onclick="exportCSV()">CSV出力</button>
+        <button type="button" class="h-btn" onclick="clearSampleData()">サンプルデータを消去</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- タブナビゲーション -->
+  <nav class="tab-bar">
+    <div class="tab-bar-inner">
+      <button type="button" class="nav-tab active" data-tab="seating" onclick="switchTab('seating')">1. 座席表・平常点・出欠</button>
+      <button type="button" class="nav-tab" data-tab="progress" onclick="switchTab('progress')">2. 授業進度ログ</button>
+      <button type="button" class="nav-tab" data-tab="scores" onclick="switchTab('scores')">3. テスト成績・評価</button>
+      <button type="button" class="nav-tab" data-tab="timetable" onclick="switchTab('timetable')">4. 時間割・メモ</button>
+    </div>
+  </nav>
+
+  <!-- メインコンテンツ -->
+  <main class="main-wrap">
+
+    <!-- ========================================================
+         タブ1：座席表・平常点・出欠
+         ======================================================== -->
+    <section id="panel-seating" class="tab-panel active">
+      <div class="card">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <button type="button" class="btn btn-outline" onclick="togglePodiumPosition()">⇅ 教卓上下反転</button>
+            <label style="font-size:0.82rem; font-weight:700;">列数:
+              <select id="seat-cols-select" class="select-sm" onchange="updateGridCols(this.value)">
+                <option value="4">4列</option>
+                <option value="5">5列</option>
+                <option value="6">6列</option>
+                <option value="7">7列</option>
+                <option value="8">8列</option>
+              </select>
+            </label>
+            <button type="button" id="swap-mode-btn" class="btn btn-outline" onclick="toggleSwapMode()">⇄ 座席入替モード: OFF</button>
+            <button type="button" class="btn btn-outline" onclick="openRosterModal()">✎ 名簿一括編集</button>
+          </div>
+
+          <div class="toolbar-group">
+            <label style="font-size:0.82rem; font-weight:700; display:inline-flex; align-items:center; gap:4px; cursor:pointer;">
+              <input type="checkbox" id="prioritize-unspoken" checked> 未発言者優先
+            </label>
+            <button type="button" class="btn btn-amber" onclick="runRandomRoulette()">🎯 ランダム指名</button>
+          </div>
+        </div>
+
+        <div id="roulette-result" class="roulette-banner" style="display:none;">
+          <span id="roulette-text"></span>
+          <button type="button" onclick="document.getElementById('roulette-result').style.display='none'" style="font-size:0.8rem; text-decoration:underline; color:#78350f;">閉じる</button>
+        </div>
+
+        <div id="seating-board-wrapper"></div>
+        <p style="font-size:0.78rem; color:var(--slate-muted); margin-top:12px;">
+          ※ ステータスバッジ（出席/欠席/遅刻/公欠）をクリックすると状態が切り替わります。「+1」「-1」で授業中の発言・平常点を即座に記録できます。
+        </p>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         タブ2：授業進度ログ
+         ======================================================== -->
+    <section id="panel-progress" class="tab-panel">
+      <h3 style="font-size:0.95rem; font-weight:800; color:var(--navy); margin-bottom:10px;">全クラス最新進度サマリー（クラス間進度比較）</h3>
+      <div id="progress-summary-cards" class="summary-grid"></div>
+
+      <div class="card">
+        <h3 style="font-size:0.95rem; font-weight:800; color:var(--navy); margin-bottom:12px;">新規授業進度ログの記録</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>授業日</label>
+            <input type="date" id="prog-date">
+          </div>
+          <div class="form-group">
+            <label>時限</label>
+            <select id="prog-period">
+              <option value="1限">1限</option>
+              <option value="2限">2限</option>
+              <option value="3限" selected>3限</option>
+              <option value="4限">4限</option>
+              <option value="5限">5限</option>
+              <option value="6限">6限</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>単元名</label>
+            <input type="text" id="prog-unit" placeholder="例：第3章 明治維新と立憲国家">
+          </div>
+          <div class="form-group">
+            <label>教科書ページ</label>
+            <input type="text" id="prog-page" placeholder="例：p.114〜117">
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>授業内容・板書メモ</label>
+            <input type="text" id="prog-memo" placeholder="例：風刺画の読み取りグループワークを実施">
+          </div>
+          <div class="form-group">
+            <label>次回予定・連絡事項</label>
+            <input type="text" id="prog-next" placeholder="例：次回冒頭で用語小テスト実施">
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="addProgressLog()">＋ この進度記録を保存</button>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:0.95rem; font-weight:800; color:var(--navy); margin-bottom:12px;">選択中クラスの授業進度履歴</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>授業日・時限</th>
+                <th>単元名</th>
+                <th>教科書ページ</th>
+                <th>授業内容・板書メモ</th>
+                <th>次回予定</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="progress-history-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         タブ3：テスト成績・評価
+         ======================================================== -->
+    <section id="panel-scores" class="tab-panel">
+      <div class="card">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <label style="font-size:0.86rem; font-weight:800; color:var(--navy);">考査・テスト種別:
+              <select id="exam-type-select" class="select-sm" onchange="changeExamType(this.value)">
+                <option value="1学期中間考査">1学期中間考査</option>
+                <option value="1学期期末考査">1学期期末考査</option>
+                <option value="2学期中間考査">2学期中間考査</option>
+                <option value="2学期期末考査">2学期期末考査</option>
+                <option value="単元小テスト">単元小テスト</option>
+              </select>
+            </label>
+            <button type="button" class="btn btn-primary" onclick="exportCSV()">📥 成績CSVダウンロード（Excel対応）</button>
+          </div>
+          <div class="stat-pills" id="score-stats-bar"></div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>出席番号</th>
+                <th>氏名</th>
+                <th>出欠状況</th>
+                <th>テスト素点 (0〜100)</th>
+                <th>平常点（発言回数等）</th>
+                <th>合算評価スコア</th>
+              </tr>
+            </thead>
+            <tbody id="scores-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         タブ4：時間割・メモ
+         ======================================================== -->
+    <section id="panel-timetable" class="tab-panel">
+      <div class="card">
+        <div class="toolbar">
+          <div>
+            <h3 style="font-size:1rem; font-weight:800; color:var(--navy);">週間時間割（月〜金 / 1〜6限）</h3>
+            <p style="font-size:0.78rem; color:var(--slate-muted);">※ 各コマをクリックすると担当クラス・科目・変更メモを編集できます</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="tt-table">
+            <thead>
+              <tr>
+                <th style="width:70px; text-align:center;">時限</th>
+                <th>月曜</th>
+                <th>火曜</th>
+                <th>水曜</th>
+                <th>木曜</th>
+                <th>金曜</th>
+              </tr>
+            </thead>
+            <tbody id="timetable-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:1rem; font-weight:800; color:var(--navy); margin-bottom:8px;">教員用フリーメモ帳（指導案アイデア・教科連絡）</h3>
+        <textarea id="teacher-free-memo" rows="5" style="width:100%; padding:12px; border:1px solid var(--border); border-radius:8px; font-size:0.9rem;" placeholder="授業導入の問い、資料集ページ、考査作成メモなどを自由に記入してください（入力と同時に自動保存されます）" oninput="saveFreeMemo(this.value)"></textarea>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- モーダル：新規クラス追加 -->
+  <div id="modal-add-class" class="modal-bg">
+    <div class="modal-card">
+      <h3 style="font-size:1.05rem; font-weight:800; color:var(--navy); margin-bottom:14px;">新規クラスの追加</h3>
+      <div class="form-group" style="margin-bottom:12px;">
+        <label>クラス・科目名（例：2年3組（世界史探究））</label>
+        <input type="text" id="new-class-name" placeholder="2年3組（世界史探究）">
+      </div>
+      <div class="form-group" style="margin-bottom:16px;">
+        <label>初期生徒人数（名簿は後から一括編集できます）</label>
+        <input type="number" id="new-class-count" value="24" min="1" max="48">
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modal-add-class')">キャンセル</button>
+        <button type="button" class="btn btn-primary" onclick="confirmAddClass()">作成する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル：名簿一括編集 -->
+  <div id="modal-roster" class="modal-bg">
+    <div class="modal-card">
+      <h3 style="font-size:1.05rem; font-weight:800; color:var(--navy); margin-bottom:8px;">生徒名簿の一括編集</h3>
+      <p style="font-size:0.8rem; color:var(--slate-muted); margin-bottom:10px;">
+        1行につき1名の氏名を改行区切りで入力してください（Excelの名簿列をそのまま貼り付け可能です）。
+      </p>
+      <textarea id="roster-textarea" rows="10" style="width:100%; padding:10px; border:1px solid var(--border); border-radius:8px; font-size:0.88rem; margin-bottom:14px;"></textarea>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modal-roster')">キャンセル</button>
+        <button type="button" class="btn btn-primary" onclick="saveBulkRoster()">名簿を反映する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル：時間割コマ編集 -->
+  <div id="modal-tt-cell" class="modal-bg">
+    <div class="modal-card">
+      <h3 id="tt-modal-title" style="font-size:1.05rem; font-weight:800; color:var(--navy); margin-bottom:14px;">時間割コマ編集</h3>
+      <div class="form-group" style="margin-bottom:12px;">
+        <label>担当クラス・科目（空欄で空きコマ）</label>
+        <input type="text" id="tt-edit-subject" placeholder="例：1-1 歴史総合">
+      </div>
+      <div class="form-group" style="margin-bottom:16px;">
+        <label>メモ（教室・授業変更・自習監督など）</label>
+        <input type="text" id="tt-edit-memo" placeholder="例：社会科教室 / 木3と振替">
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modal-tt-cell')">キャンセル</button>
+        <button type="button" class="btn btn-primary" onclick="saveTimetableCell()">保存する</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'social_studies_teachers_desk_v1';
+    const STATUS_CYCLE = ['出席', '欠席', '遅刻', '公欠'];
+
+    function createInitialData() {
+      const sampleNames1 = [
+        '青木 陽翔','石井 美咲','上田 蓮','遠藤 結衣','太田 陸','加藤 さくら',
+        '木村 颯太','小林 芽依','佐藤 健太','清水 陽菜','鈴木 大翔','高橋 凛',
+        '田中 悠真','中村 葵','林 湊','松本 紬','森 樹','山口 琴音',
+        '吉田 朝陽','渡辺 結菜'
+      ];
+      const sampleNames2 = [
+        '相沢 翔太','伊藤 彩乃','岡田 拓海','金子 真由','斎藤 亮介','佐々木 優奈',
+        '柴田 健吾','菅原 花音','高木 駿','竹内 美月','千葉 悠斗','土屋 莉子',
+        '中島 大地','西村 紗良','野口 航平','長谷川 萌衣'
+      ];
+      const sampleNames3 = [
+        '阿部 智也','石川 凛音','内田 浩二','大野 瑞希','菊地 慶太','工藤 杏奈',
+        '後藤 誠','近藤 遥香','坂本 龍之介','杉山 奈々','武田 健一','中川 美優'
+      ];
+
+      function makeStudents(names) {
+        return names.map((name, idx) => ({
+          id: 'st_' + (idx + 1) + '_' + Math.random().toString(36).slice(2, 6),
+          number: idx + 1,
+          name: name,
+          status: '出席',
+          points: idx % 3 === 0 ? 2 : (idx % 2 === 0 ? 1 : 0),
+          scores: {
+            '1学期中間考査': 65 + ((idx * 7) % 32),
+            '1学期期末考査': 68 + ((idx * 5) % 30),
+            '2学期中間考査': 70 + ((idx * 3) % 28),
+            '2学期期末考査': 0,
+            '単元小テスト': 8 + (idx % 3)
+          }
+        }));
+      }
+
+      return {
+        currentClassId: 'cls_1',
+        currentExamType: '1学期中間考査',
+        podiumBottom: false,
+        swapMode: false,
+        swapFirstIdx: null,
+        rouletteHitId: null,
+        classes: [
+          {
+            id: 'cls_1',
+            name: '1年1組（歴史総合）',
+            cols: 5,
+            students: makeStudents(sampleNames1),
+            progressLogs: [
+              {
+                id: 'lg_1',
+                date: '2026-12-15',
+                period: '3限',
+                unit: '第3章 日清・日露戦争と国際関係',
+                page: 'p.116〜118',
+                memo: '風刺画『魚釣り遊び』の読み取りグループワークを実施',
+                next: '下関条約の内容と三国干渉から開始'
+              },
+              {
+                id: 'lg_2',
+                date: '2026-12-11',
+                period: '2限',
+                unit: '第3章 大日本帝国憲法の制定と議会開設',
+                page: 'p.112〜115',
+                memo: 'プロイセン憲法との比較ワークシートを配布・解説',
+                next: '条約改正交渉の推移'
+              }
+            ]
+          },
+          {
+            id: 'cls_2',
+            name: '1年2組（歴史総合）',
+            cols: 4,
+            students: makeStudents(sampleNames2),
+            progressLogs: [
+              {
+                id: 'lg_3',
+                date: '2026-12-14',
+                period: '5限',
+                unit: '第3章 大日本帝国憲法の制定と議会開設',
+                page: 'p.112〜114',
+                memo: '行事振替のため1時間遅れ。次回小テスト実施予告済み',
+                next: '初期議会と条約改正'
+              }
+            ]
+          },
+          {
+            id: 'cls_3',
+            name: '2年1組（日本史探究）',
+            cols: 4,
+            students: makeStudents(sampleNames3),
+            progressLogs: [
+              {
+                id: 'lg_4',
+                date: '2026-12-15',
+                period: '1限',
+                unit: '中世社会 室町時代の文化と東山文化',
+                page: 'p.140〜143',
+                memo: '資料集p.96の書院造と寝殿造の比較プリント配布',
+                next: '応仁の乱と戦国大名の登場'
+              }
+            ]
+          }
+        ],
+        timetable: {
+          '0-1': { subject: '1-1 歴史総合', memo: '' },
+          '0-2': { subject: '2-1 日本史探究', memo: '' },
+          '1-0': { subject: '1-2 歴史総合', memo: '' },
+          '1-2': { subject: '1-1 歴史総合', memo: '' },
+          '2-1': { subject: '2-1 日本史探究', memo: '社会科教室' },
+          '2-4': { subject: '1-2 歴史総合', memo: '' },
+          '3-0': { subject: '1-1 歴史総合', memo: '' },
+          '3-3': { subject: '2-1 日本史探究', memo: '' },
+          '4-1': { subject: '1-2 歴史総合', memo: '' }
+        },
+        freeMemo: '【今週の授業準備メモ】\n・1年1組と1年2組の進度差（1時間分）を来週火曜までに調整する。\n・冬休み課題の史料読解プリントを木曜までに印刷室へ依頼。'
+      };
+    }
+
+    let appState = null;
+    let editingTTKey = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          appState = JSON.parse(raw);
+          if (!appState.classes || appState.classes.length === 0) {
+            appState = createInitialData();
+          }
+        } else {
+          appState = createInitialData();
+        }
+      } catch (e) {
+        appState = createInitialData();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        const badge = document.getElementById('save-status');
+        if (badge) {
+          badge.textContent = '● 自動保存完了 (' + new Date().toLocaleTimeString('ja-JP', {hour:'2-digit', minute:'2-digit', second:'2-digit'}) + ')';
+        }
+      } catch (e) {
+        showToast('ローカル保存に失敗しました');
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
+    }
+
+    function getCurrentClass() {
+      return appState.classes.find(c => c.id === appState.currentClassId) || appState.classes[0];
+    }
+
+    // ヘッダーのクラス一覧描画
+    function renderClassSelector() {
+      const sel = document.getElementById('class-selector');
+      sel.innerHTML = appState.classes.map(c =>
+        `<option value="${c.id}" ${c.id === appState.currentClassId ? 'selected' : ''}>${escapeHtml(c.name)}（${c.students.length}名）</option>`
+      ).join('');
+    }
+
+    function changeClass(id) {
+      appState.currentClassId = id;
+      appState.swapFirstIdx = null;
+      appState.rouletteHitId = null;
+      saveState();
+      renderAll();
+    }
+
+    // タブ切替
+    function switchTab(tabKey) {
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabKey);
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => {
+        p.classList.toggle('active', p.id === 'panel-' + tabKey);
+      });
+      renderAll();
+    }
+
+    // ========================================================================
+    // タブ1：座席表・平常点・出欠
+    // ========================================================================
+    function renderSeating() {
+      const cls = getCurrentClass();
+      document.getElementById('seat-cols-select').value = String(cls.cols || 5);
+      const swapBtn = document.getElementById('swap-mode-btn');
+      swapBtn.textContent = '⇄ 座席入替モード: ' + (appState.swapMode ? 'ON（2名を選択）' : 'OFF');
+      swapBtn.classList.toggle('active-toggle', appState.swapMode);
+
+      const podiumHtml = `<div class="podium-box ${appState.podiumBottom ? 'bottom-pos' : ''}">黒 板 ・ 教 卓</div>`;
+      const cardsHtml = cls.students.map((st, idx) => {
+        const stCls = st.status === '欠席' ? 'status-absent' :
+                      st.status === '遅刻' ? 'status-late' :
+                      st.status === '公欠' ? 'status-official' : '';
+        const swapCls = (appState.swapMode && appState.swapFirstIdx === idx) ? 'swap-selected' : '';
+        const hitCls = (appState.rouletteHitId === st.id) ? 'roulette-hit' : '';
+        return `
+          <div class="seat-card ${stCls} ${swapCls} ${hitCls}" onclick="handleSeatCardClick(${idx})">
+            <div class="seat-top">
+              <span class="seat-num">#${String(st.number).padStart(2, '0')}</span>
+              <span class="status-pill st-${st.status}" onclick="cycleStudentStatus(event, ${idx})">${st.status}</span>
+            </div>
+            <div class="seat-name" title="${escapeHtml(st.name)}">${escapeHtml(st.name)}</div>
+            <div class="seat-actions">
+              <span class="pt-badge">★ ${st.points}</span>
+              <div class="pt-btns">
+                <button type="button" class="mini-btn mini-minus" onclick="adjustPoint(event, ${idx}, -1)" title="平常点 -1">-</button>
+                <button type="button" class="mini-btn mini-plus" onclick="adjustPoint(event, ${idx}, 1)" title="発言加点 +1">+</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const gridHtml = `<div class="seat-grid" style="grid-template-columns: repeat(${cls.cols || 5}, minmax(135px, 1fr)); overflow-x:auto;">${cardsHtml}</div>`;
+      const wrapper = document.getElementById('seating-board-wrapper');
+      wrapper.innerHTML = appState.podiumBottom ? (gridHtml + podiumHtml) : (podiumHtml + gridHtml);
+    }
+
+    function togglePodiumPosition() {
+      appState.podiumBottom = !appState.podiumBottom;
+      saveState();
+      renderSeating();
+    }
+
+    function updateGridCols(val) {
+      const cls = getCurrentClass();
+      cls.cols = parseInt(val, 10) || 5;
+      saveState();
+      renderSeating();
+    }
+
+    function toggleSwapMode() {
+      appState.swapMode = !appState.swapMode;
+      appState.swapFirstIdx = null;
+      renderSeating();
+    }
+
+    function handleSeatCardClick(idx) {
+      if (!appState.swapMode) return;
+      const cls = getCurrentClass();
+      if (appState.swapFirstIdx === null) {
+        appState.swapFirstIdx = idx;
+        renderSeating();
+        showToast('入替先の生徒カードをクリックしてください');
+      } else if (appState.swapFirstIdx === idx) {
+        appState.swapFirstIdx = null;
+        renderSeating();
+      } else {
+        const temp = cls.students[appState.swapFirstIdx];
+        cls.students[appState.swapFirstIdx] = cls.students[idx];
+        cls.students[idx] = temp;
+        appState.swapFirstIdx = null;
+        saveState();
+        renderSeating();
+        showToast('座席を入れ替えました');
+      }
+    }
+
+    function cycleStudentStatus(e, idx) {
+      e.stopPropagation();
+      const cls = getCurrentClass();
+      const st = cls.students[idx];
+      const nextIdx = (STATUS_CYCLE.indexOf(st.status) + 1) % STATUS_CYCLE.length;
+      st.status = STATUS_CYCLE[nextIdx];
+      saveState();
+      renderSeating();
+    }
+
+    function adjustPoint(e, idx, delta) {
+      e.stopPropagation();
+      const cls = getCurrentClass();
+      const st = cls.students[idx];
+      st.points = Math.max(0, (st.points || 0) + delta);
+      saveState();
+      renderSeating();
+    }
+
+    function runRandomRoulette() {
+      const cls = getCurrentClass();
+      const prioritizeUnspoken = document.getElementById('prioritize-unspoken').checked;
+      let candidates = cls.students.filter(s => s.status !== '欠席');
+      if (candidates.length === 0) {
+        showToast('出席している生徒がいません');
+        return;
+      }
+      if (prioritizeUnspoken) {
+        const minPt = Math.min(...candidates.map(s => s.points || 0));
+        const lowGroup = candidates.filter(s => (s.points || 0) === minPt);
+        if (lowGroup.length > 0) candidates = lowGroup;
+      }
+
+      let ticks = 0;
+      const maxTicks = 12;
+      const timer = setInterval(() => {
+        const rand = candidates[Math.floor(Math.random() * candidates.length)];
+        appState.rouletteHitId = rand.id;
+        renderSeating();
+        ticks++;
+        if (ticks >= maxTicks) {
+          clearInterval(timer);
+          const banner = document.getElementById('roulette-result');
+          document.getElementById('roulette-text').textContent =
+            `🎯 指名：出席番号 ${rand.number} 番「${rand.name}」さん（現在の平常点: ${rand.points}）`;
+          banner.style.display = 'flex';
+        }
+      }, 65);
+    }
+
+    // ========================================================================
+    // タブ2：授業進度ログ
+    // ========================================================================
+    function renderProgress() {
+      const summaryEl = document.getElementById('progress-summary-cards');
+      summaryEl.innerHTML = appState.classes.map(c => {
+        const latest = c.progressLogs && c.progressLogs[0];
+        const isCurrent = c.id === appState.currentClassId;
+        return `
+          <div class="summary-card ${isCurrent ? 'current-cls' : ''}">
+            <div style="display:flex; justify-content:space-between; font-size:0.76rem; color:var(--slate-muted); margin-bottom:4px;">
+              <strong>${escapeHtml(c.name)}</strong>
+              <span>${latest ? escapeHtml(latest.date + ' ' + latest.period) : '未記録'}</span>
+            </div>
+            <div style="font-weight:800; color:var(--navy); font-size:0.94rem; margin-bottom:4px;">
+              ${latest ? escapeHtml(latest.unit) : 'まだ授業記録がありません'}
+            </div>
+            <div style="font-size:0.8rem; color:var(--slate);">
+              ${latest ? '教科書: ' + escapeHtml(latest.page) + ' / ' + escapeHtml(latest.memo) : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const cls = getCurrentClass();
+      const tbody = document.getElementById('progress-history-tbody');
+      if (!cls.progressLogs || cls.progressLogs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--slate-muted); padding:20px;">このクラスの進度ログはまだありません</td></tr>';
+        return;
+      }
+      tbody.innerHTML = cls.progressLogs.map((lg, i) => `
+        <tr>
+          <td style="white-space:nowrap; font-weight:700;">${escapeHtml(lg.date)} ${escapeHtml(lg.period)}</td>
+          <td style="font-weight:700; color:var(--navy);">${escapeHtml(lg.unit)}</td>
+          <td style="white-space:nowrap;">${escapeHtml(lg.page)}</td>
+          <td>${escapeHtml(lg.memo)}</td>
+          <td>${escapeHtml(lg.next)}</td>
+          <td><button type="button" class="btn btn-danger" style="padding:4px 8px; font-size:0.75rem;" onclick="deleteProgressLog(${i})">削除</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function addProgressLog() {
+      const dateVal = document.getElementById('prog-date').value || new Date().toISOString().slice(0, 10);
+      const periodVal = document.getElementById('prog-period').value;
+      const unitVal = document.getElementById('prog-unit').value.trim();
+      const pageVal = document.getElementById('prog-page').value.trim();
+      const memoVal = document.getElementById('prog-memo').value.trim();
+      const nextVal = document.getElementById('prog-next').value.trim();
+
+      if (!unitVal) {
+        showToast('単元名を入力してください');
+        return;
+      }
+
+      const cls = getCurrentClass();
+      cls.progressLogs.unshift({
+        id: 'lg_' + Date.now(),
+        date: dateVal,
+        period: periodVal,
+        unit: unitVal,
+        page: pageVal || '-',
+        memo: memoVal || '-',
+        next: nextVal || '-'
+      });
+
+      document.getElementById('prog-unit').value = '';
+      document.getElementById('prog-page').value = '';
+      document.getElementById('prog-memo').value = '';
+      document.getElementById('prog-next').value = '';
+
+      saveState();
+      renderProgress();
+      showToast('授業進度ログを保存しました');
+    }
+
+    function deleteProgressLog(idx) {
+      const cls = getCurrentClass();
+      cls.progressLogs.splice(idx, 1);
+      saveState();
+      renderProgress();
+      showToast('進度ログを削除しました');
+    }
+
+    // ========================================================================
+    // タブ3：テスト成績・評価
+    // ========================================================================
+    function changeExamType(val) {
+      appState.currentExamType = val;
+      saveState();
+      renderScores();
+    }
+
+    function renderScores() {
+      const cls = getCurrentClass();
+      const exam = appState.currentExamType;
+      document.getElementById('exam-type-select').value = exam;
+
+      const sorted = [...cls.students].sort((a, b) => a.number - b.number);
+      let sum = 0, count = 0, max = 0, min = 100, over80 = 0;
+
+      const tbody = document.getElementById('scores-tbody');
+      tbody.innerHTML = sorted.map(st => {
+        const rawScore = (st.scores && typeof st.scores[exam] === 'number') ? st.scores[exam] : 0;
+        const pt = st.points || 0;
+        const total = rawScore + pt;
+        if (rawScore > 0) {
+          sum += rawScore;
+          count++;
+          if (rawScore > max) max = rawScore;
+          if (rawScore < min) min = rawScore;
+          if (rawScore >= 80) over80++;
+        }
+        return `
+          <tr>
+            <td>#${String(st.number).padStart(2, '0')}</td>
+            <td style="font-weight:800;">${escapeHtml(st.name)}</td>
+            <td><span class="status-pill st-${st.status}">${st.status}</span></td>
+            <td>
+              <input type="number" class="score-input" min="0" max="100" value="${rawScore}"
+                onchange="updateStudentScore('${st.id}', this.value)"> 点
+            </td>
+            <td>+${pt} 点</td>
+            <td><strong style="color:var(--navy); font-size:0.95rem;">${total} 点</strong></td>
+          </tr>
+        `;
+      }).join('');
+
+      const avg = count > 0 ? (sum / count).toFixed(1) : '0.0';
+      if (count === 0) min = 0;
+      document.getElementById('score-stats-bar').innerHTML = `
+        <div class="stat-pill">平均点:<strong>${avg}点</strong></div>
+        <div class="stat-pill">最高点:<strong>${max}点</strong></div>
+        <div class="stat-pill">最低点:<strong>${min}点</strong></div>
+        <div class="stat-pill">80点以上:<strong>${over80}名</strong></div>
+      `;
+    }
+
+    function updateStudentScore(studentId, val) {
+      const cls = getCurrentClass();
+      const st = cls.students.find(s => s.id === studentId);
+      if (!st) return;
+      if (!st.scores) st.scores = {};
+      const num = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
+      st.scores[appState.currentExamType] = num;
+      saveState();
+      renderScores();
+    }
+
+    // ========================================================================
+    // タブ4：時間割・メモ
+    // ========================================================================
+    function renderTimetable() {
+      const tbody = document.getElementById('timetable-tbody');
+      let rows = '';
+      for (let p = 0; p < 6; p++) {
+        rows += `<tr><th style="text-align:center;">${p + 1}限</th>`;
+        for (let d = 0; d < 5; d++) {
+          const key = `${d}-${p}`;
+          const cell = (appState.timetable && appState.timetable[key]) || { subject: '', memo: '' };
+          rows += `
+            <td class="tt-cell" onclick="openTTModal('${key}', ${d}, ${p})">
+              <div class="tt-sub">${cell.subject ? escapeHtml(cell.subject) : '<span style="color:#cbd5e1;">-</span>'}</div>
+              ${cell.memo ? `<div class="tt-memo">${escapeHtml(cell.memo)}</div>` : ''}
+            </td>
+          `;
+        }
+        rows += '</tr>';
+      }
+      tbody.innerHTML = rows;
+      document.getElementById('teacher-free-memo').value = appState.freeMemo || '';
+    }
+
+    function openTTModal(key, dayIdx, periodIdx) {
+      const days = ['月曜', '火曜', '水曜', '木曜', '金曜'];
+      editingTTKey = key;
+      const cell = (appState.timetable && appState.timetable[key]) || { subject: '', memo: '' };
+      document.getElementById('tt-modal-title').textContent = `${days[dayIdx]} ${periodIdx + 1}限 の編集`;
+      document.getElementById('tt-edit-subject').value = cell.subject || '';
+      document.getElementById('tt-edit-memo').value = cell.memo || '';
+      document.getElementById('modal-tt-cell').classList.add('open');
+    }
+
+    function saveTimetableCell() {
+      if (!editingTTKey) return;
+      if (!appState.timetable) appState.timetable = {};
+      appState.timetable[editingTTKey] = {
+        subject: document.getElementById('tt-edit-subject').value.trim(),
+        memo: document.getElementById('tt-edit-memo').value.trim()
+      };
+      saveState();
+      closeModal('modal-tt-cell');
+      renderTimetable();
+      showToast('時間割を更新しました');
+    }
+
+    function saveFreeMemo(val) {
+      appState.freeMemo = val;
+      saveState();
+    }
+
+    // ========================================================================
+    // クラス管理・名簿一括編集・JSON/CSV入出力
+    // ========================================================================
+    function openAddClassModal() {
+      document.getElementById('new-class-name').value = '';
+      document.getElementById('modal-add-class').classList.add('open');
+    }
+
+    function confirmAddClass() {
+      const name = document.getElementById('new-class-name').value.trim();
+      const count = Math.max(1, Math.min(48, parseInt(document.getElementById('new-class-count').value, 10) || 20));
+      if (!name) {
+        showToast('クラス名を入力してください');
+        return;
+      }
+      const students = [];
+      for (let i = 1; i <= count; i++) {
+        students.push({
+          id: 'st_' + Date.now() + '_' + i,
+          number: i,
+          name: '生徒 ' + String(i).padStart(2, '0'),
+          status: '出席',
+          points: 0,
+          scores: {}
+        });
+      }
+      const newId = 'cls_' + Date.now();
+      appState.classes.push({
+        id: newId,
+        name: name,
+        cols: 5,
+        students: students,
+        progressLogs: []
+      });
+      appState.currentClassId = newId;
+      saveState();
+      closeModal('modal-add-class');
+      renderAll();
+      showToast('新しいクラスを追加しました');
+    }
+
+    function deleteCurrentClass() {
+      if (appState.classes.length <= 1) {
+        showToast('最後の1クラスは削除できません');
+        return;
+      }
+      const cls = getCurrentClass();
+      appState.classes = appState.classes.filter(c => c.id !== cls.id);
+      appState.currentClassId = appState.classes[0].id;
+      saveState();
+      renderAll();
+      showToast('クラスを削除しました');
+    }
+
+    function openRosterModal() {
+      const cls = getCurrentClass();
+      const sorted = [...cls.students].sort((a, b) => a.number - b.number);
+      document.getElementById('roster-textarea').value = sorted.map(s => s.name).join('\n');
+      document.getElementById('modal-roster').classList.add('open');
+    }
+
+    function saveBulkRoster() {
+      const lines = document.getElementById('roster-textarea').value
+        .split(/\r?\n/)
+        .map(s => s.trim())
+        .filter(s => s.length > 0);
+      if (lines.length === 0) {
+        showToast('1名以上の氏名を入力してください');
+        return;
+      }
+      const cls = getCurrentClass();
+      cls.students = lines.map((name, idx) => {
+        const existing = cls.students[idx];
+        return {
+          id: existing ? existing.id : ('st_' + Date.now() + '_' + idx),
+          number: idx + 1,
+          name: name,
+          status: existing ? existing.status : '出席',
+          points: existing ? existing.points : 0,
+          scores: existing ? existing.scores : {}
+        };
+      });
+      saveState();
+      closeModal('modal-roster');
+      renderAll();
+      showToast(`${lines.length}名の名簿を反映しました`);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'teachers_desk_backup_' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('JSONバックアップを保存しました');
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed && Array.isArray(parsed.classes)) {
+            appState = parsed;
+            saveState();
+            renderAll();
+            showToast('バックアップデータを復元しました');
+          } else {
+            showToast('無効なJSONファイルです');
+          }
+        } catch (err) {
+          showToast('JSONの読み込みに失敗しました');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function exportCSV() {
+      const cls = getCurrentClass();
+      const exam = appState.currentExamType;
+      const sorted = [...cls.students].sort((a, b) => a.number - b.number);
+      const header = ['クラス', '出席番号', '氏名', '出欠', '考査種別', 'テスト素点', '平常点', '合算スコア'];
+      const rows = sorted.map(st => {
+        const sc = (st.scores && typeof st.scores[exam] === 'number') ? st.scores[exam] : 0;
+        const pt = st.points || 0;
+        return [cls.name, st.number, st.name, st.status, exam, sc, pt, sc + pt]
+          .map(v => '"' + String(v).replace(/"/g, '""') + '"')
+          .join(',');
+      });
+      const csvContent = '\uFEFF' + [header.join(','), ...rows].join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${cls.name}_${exam}_成績一覧.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Excel対応CSV（BOM付きUTF-8）を出力しました');
+    }
+
+    function clearSampleData() {
+      appState = createInitialData();
+      saveState();
+      renderAll();
+      showToast('初期デモデータにリセットしました');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderAll() {
+      renderClassSelector();
+      renderSeating();
+      renderProgress();
+      renderScores();
+      renderTimetable();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      document.getElementById('prog-date').value = new Date().toISOString().slice(0, 10);
+      renderAll();
+    });
+  </script>
+</body>
+</html>
